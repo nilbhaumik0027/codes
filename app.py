@@ -2,22 +2,23 @@ from unittest import result
 
 from flask import Flask, render_template, request, redirect, url_for 
 app = Flask(__name__) 
-
+# Dummy Data Storage (List of Dictionaries)
 tasks = [ 
 { 
 "id": 1, 
-"title": "Learn Flask", 
-"description": "Study Flask CRUD", 
+"title": "Learn Django", 
+"description": "How to use Django", 
 "status": "Pending", 
 "priority": "High" 
 }, 
 {
 "id": 2, 
-"title": "Python Practice", 
-"description": "Solve list problems", 
+"title": "JAVA Practice", 
+"description": "Solve DSA", 
 "status": "Completed", 
 "priority": "Medium" }
 ]
+# Utility Functions
 def generate_id(): 
 
     if not tasks: 
@@ -29,7 +30,7 @@ def find_task_by_id(task_id):
         if task["id"] == task_id: 
             return task 
     return None 
-
+# Custom Search Functions
 def search_by_title(keyword): 
 
     result = [] 
@@ -78,11 +79,11 @@ def keyword_search(keyword):
             result.append(task) 
  
     return result 
-
+# Home Page
 @app.route("/") 
 def home(): 
     return render_template("index.html", tasks=tasks) 
-
+# Add Task
 @app.route("/add", methods=["GET", "POST"]) 
 def add_task(): 
     if request.method == "POST": 
@@ -96,7 +97,7 @@ def add_task():
         tasks.append(new_task) 
         return redirect(url_for("home")) 
     return render_template("add_task.html") 
-
+# Edit Task
 @app.route("/edit/<int:task_id>", methods=["GET", "POST"]) 
 def edit_task(task_id): 
     task = find_task_by_id(task_id) 
@@ -109,14 +110,14 @@ def edit_task(task_id):
         task["priority"] = request.form["priority"] 
         return redirect(url_for("home")) 
     return render_template("edit_task.html", task=task) 
-
+# Delete Task
 @app.route("/delete/<int:task_id>") 
 def delete_task(task_id): 
     task = find_task_by_id(task_id) 
     if task: 
         tasks.remove(task) 
     return redirect(url_for("home")) 
-
+# Search Task
 @app.route("/search") 
 def search_task(): 
     search_type = request.args.get("type") 
@@ -131,6 +132,6 @@ def search_task():
     elif search_type == "keyword": 
         result = keyword_search(keyword) 
     return render_template("index.html", tasks=result) 
-
+# Run Application
 if __name__ == "__main__": 
     app.run(debug=True)
